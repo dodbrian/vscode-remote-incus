@@ -57,25 +57,23 @@ hosted CI execution describe earlier checkpoints, not the current backlog.
 
 ## Dependency security follow-up
 
-For [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249),
-an npm override pins `minimatch` to `11.0.2` across the development tools.
-VSCE's `glob` dependency is also pinned to `14.0.3` for
-[GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4).
-Both patched versions support the CI Node version. Remove these overrides once
-the upstream tools request patched versions directly and the audit remains clean.
+The npm overrides require `minimatch` `^11.0.10` across the development tools
+and `glob` `^14.0.7` under VSCE. The tools' own ranges resolve to vulnerable
+`minimatch` 10.x and `glob` 13.x. Remove each override when its upstream
+dependency range resolves to patched versions and `npm audit` passes.
+[minimatch advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) ·
+[glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c)
 
-The `fast-uri` alerts were resolved by its lockfile update to `3.1.9`.
-For [GHSA-xcx6-jx8p-x3h5](https://github.com/advisories/GHSA-xcx6-jx8p-x3h5),
-VSCE's Azure Identity `4.14.0` still requests MSAL Node `^6.0.0`, while the
-advisory requires `7.1.0` or newer. A scoped npm override pins MSAL Node
-`7.1.1` beneath VSCE's Azure Identity dependency. Remove the override once
-upstream supports a patched MSAL dependency directly and the audit remains clean.
-The [MSAL changelog](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/CHANGELOG.md)
-identifies removal of the interactive `responseMode` option in version 7;
-Azure Identity's installed client does not pass that option. Packaging is
-validated separately; live Azure authentication and Marketplace publication
-are outside this project's tested publishing route.
+Azure Identity `4.14.1` requests MSAL Node `^7.1.0` directly, so the scoped
+MSAL override is no longer needed. The lockfile resolves MSAL Node `7.1.1`,
+`cross-spawn` `7.1.2`, and `fast-uri` `3.1.9` through their upstream ranges.
 These are development dependencies excluded from the production VSIX.
+[MSAL advisory](https://github.com/advisories/GHSA-xcx6-jx8p-x3h5) ·
+[cross-spawn advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
+
+The packaging checks cover VSIX creation and verification. Live Azure
+authentication and Marketplace publication are outside the tested publishing
+route.
 
 ## Public distribution checkpoint
 
